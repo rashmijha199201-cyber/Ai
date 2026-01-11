@@ -8,148 +8,87 @@
 <style>
 body{
   margin:0;
-  font-family: Arial, sans-serif;
+  font-family:Arial;
   background:#eef2ff;
   display:flex;
   justify-content:center;
   align-items:center;
   height:100vh;
 }
-#chat-container{
+#box{
   width:100%;
   max-width:420px;
-  background:#ffffff;
+  background:white;
   border-radius:12px;
-  box-shadow:0 0 15px rgba(0,0,0,0.15);
+  box-shadow:0 0 15px rgba(0,0,0,.15);
   display:flex;
   flex-direction:column;
 }
 header{
   background:#2b4eff;
   color:white;
-  padding:15px;
+  padding:14px;
   text-align:center;
   font-weight:bold;
-  border-radius:12px 12px 0 0;
 }
 #chat{
   flex:1;
   padding:10px;
   overflow-y:auto;
 }
-.user{
-  text-align:right;
-  margin:6px;
-}
-.user span{
-  background:#2b4eff;
-  color:white;
-  padding:8px 12px;
-  border-radius:12px;
-  display:inline-block;
-}
-.bot{
-  text-align:left;
-  margin:6px;
-}
-.bot span{
-  background:#e6f4ea;
-  color:#0a7c2f;
-  padding:8px 12px;
-  border-radius:12px;
-  display:inline-block;
-}
-footer{
-  display:flex;
-  padding:10px;
-  border-top:1px solid #ddd;
-}
-input{
-  flex:1;
-  padding:10px;
-  border-radius:8px;
-  border:1px solid #ccc;
-  outline:none;
-}
-button{
-  margin-left:6px;
-  padding:10px 14px;
-  background:#2b4eff;
-  color:white;
-  border:none;
-  border-radius:8px;
-  cursor:pointer;
-}
-button:hover{
-  opacity:0.9;
-}
+.user{text-align:right;margin:6px}
+.user span{background:#2b4eff;color:white;padding:8px 12px;border-radius:12px}
+.bot{text-align:left;margin:6px}
+.bot span{background:#e6f4ea;color:#0a7c2f;padding:8px 12px;border-radius:12px}
+footer{display:flex;padding:10px;border-top:1px solid #ddd}
+input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
+button{margin-left:6px;padding:10px;background:#2b4eff;color:white;border:none;border-radius:8px}
 </style>
 </head>
 
 <body>
+<div id="box">
+<header>🎓 Skillam GPT AI</header>
 
-<div id="chat-container">
-  <header>🎓 Skillam GPT AI</header>
+<div id="chat">
+  <div class="bot"><span>Hello 👋 Ask me about courses, fees, or admissions.</span></div>
+</div>
 
-  <div id="chat">
-    <div class="bot">
-      <span>
-        Hello 👋 I am Skillam AI Assistant.  
-        Ask me about courses, fees, admissions, or careers.
-      </span>
-    </div>
-  </div>
-
-  <footer>
-    <input id="msg" placeholder="Type your question..." />
-    <button onclick="sendMessage()">Send</button>
-  </footer>
+<footer>
+<input id="msg" placeholder="Type your question...">
+<button onclick="send()">Send</button>
+</footer>
 </div>
 
 <script>
-async function sendMessage(){
-  const input = document.getElementById("msg");
-  const chat = document.getElementById("chat");
-  const message = input.value.trim();
+async function send(){
+  const input=document.getElementById("msg");
+  const chat=document.getElementById("chat");
+  const text=input.value.trim();
+  if(!text)return;
 
-  if(message === "") return;
-
-  // Show user message
-  chat.innerHTML += `
-    <div class="user"><span>${message}</span></div>
-  `;
-  input.value = "";
-  chat.scrollTop = chat.scrollHeight;
+  chat.innerHTML+=`<div class="user"><span>${text}</span></div>`;
+  input.value="";
+  chat.scrollTop=chat.scrollHeight;
 
   try{
-    const response = await fetch(
+    const res=await fetch(
       "https://skillam-gpt-backend.onrender.com/chat",
       {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ message })
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message:text})
       }
     );
 
-    const data = await response.json();
+    const data=await res.json();
+    chat.innerHTML+=`<div class="bot"><span>${data.reply}</span></div>`;
+    chat.scrollTop=chat.scrollHeight;
 
-    // Show bot reply
-    chat.innerHTML += `
-      <div class="bot"><span>${data.reply}</span></div>
-    `;
-    chat.scrollTop = chat.scrollHeight;
-
-  } catch(error){
-    chat.innerHTML += `
-      <div class="bot">
-        <span>❌ Error connecting to AI. Please try again.</span>
-      </div>
-    `;
+  }catch(e){
+    chat.innerHTML+=`<div class="bot"><span>❌ AI connection failed</span></div>`;
   }
 }
 </script>
-
 </body>
 </html>
