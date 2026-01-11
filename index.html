@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Skillam GPT AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#eef2ff;display:flex;justify-content:center;height:100vh}
+#box{max-width:420px;width:100%;background:white;border-radius:12px;display:flex;flex-direction:column}
+header{background:#2b4eff;color:white;padding:15px;text-align:center}
+#chat{flex:1;padding:10px;overflow:auto}
+.user{text-align:right;color:#2b4eff;margin:6px}
+.bot{text-align:left;color:#0a7c2f;margin:6px}
+footer{display:flex;padding:10px}
+input{flex:1;padding:10px}
+button{padding:10px;background:#2b4eff;color:white;border:none}
+</style>
+</head>
+<body>
+
+<div id="box">
+<header>🎓 Skillam GPT AI</header>
+<div id="chat"></div>
+<footer>
+<input id="msg" placeholder="Ask about courses, fees…" />
+<button onclick="send()">Send</button>
+</footer>
+</div>
+
+<script>
+async function send(){
+  let m=document.getElementById("msg");
+  let c=document.getElementById("chat");
+  c.innerHTML+=`<div class="user">${m.value}</div>`;
+
+  let r=await fetch("https://YOUR-WORKER-URL.workers.dev",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:m.value})
+  });
+
+  let d=await r.json();
+  c.innerHTML+=`<div class="bot">${d.reply}</div>`;
+  m.value="";
+}
+</script>
+
+</body>
+</html>
